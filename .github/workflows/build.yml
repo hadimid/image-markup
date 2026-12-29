@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - id: v
+        shell: bash
+        run: echo "version=$(node -p "require('./src/package.json').version")" >> "$GITHUB_OUTPUT"
+      - run: npm ci
+      - run: npx install-electron
+      - name: Get NSIS
+        shell: pwsh
+        run: if (-not (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) { choco install nsis -y --no-progress }
+      - run: npm run build
+      - name: Install it
+        shell: pwsh
+        run: |
+          $p = Start-Process "out\Image-Markup-Setup-${{ steps.v.outputs.version }}.exe" -ArgumentList "/S" -Wait -PassThru
+          if ($p.ExitCode) { throw "Installer exit code $($p.ExitCode)" }
+          $exe = "$env:LOCALAPPDATA\Programs\Image Markup\Image Markup.exe"
+          if (-not (Test-Path $exe)) { throw "Not installed" }
+          if ((Get-ItemProperty HKCU:\Software\RegisteredApplications)."Image Markup" -ne "Software\ImageMarkup\Capabilities") { throw "Not registered as an image viewer" }
+          "APP=$exe" >> $env:GITHUB_ENV
+      - name: Test the installed app
+        run: npm test
+      - name: Uninstall it
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\Image Markup\Uninstall.exe" -ArgumentList "/S" -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $env:APP); $i++) { Start-Sleep 1 }
+          if (Test-Path $env:APP) { throw "Still installed" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: test/out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: out/*.exe
+
+  # Publishes a release the first time a version reaches main
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: installer
+      - run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "v$VERSION is already released"; exit 0; fi
+          awk -v v="## $VERSION" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          gh release create "v$VERSION" installer/*.exe --target "$GITHUB_SHA" --title "Image Markup $VERSION" --notes-file notes.md

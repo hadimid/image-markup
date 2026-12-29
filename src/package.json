@@ -1,0 +1,10 @@
+{
+  "name": "image-markup",
+  "productName": "Image Markup",
+  "version": "1.3.0",
+  "description": "View and mark up images",
+  "author": "Hadi",
+  "license": "GPL-3.0-only",
+  "main": "main.js",
+  "private": true
+}
