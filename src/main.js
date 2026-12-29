@@ -117,3 +117,6 @@ let copied = null;
 ipcMain.handle('setItems', (e, r, mark) => { copied = r; return clipboard.writeText(String(mark)); });
 ipcMain.handle('getItems', () => copied);
 ipcMain.handle('version', () => app.getVersion());
+ipcMain.on('paste', e => e.sender.paste());
+// Esc with nothing to cancel: leave full screen first, then close this window
+ipcMain.on('close', e => { const w = win(e); if (w?.isFullScreen()) w.setFullScreen(false); else w?.close(); });

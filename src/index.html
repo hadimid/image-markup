@@ -32,7 +32,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .sw[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
 #hint{color:var(--dim);font-size:14px}#hint p{margin:0 0 8px}
 kbd{font:inherit;font-size:13px;color:var(--dim)}#rail kbd{margin-left:auto;padding-left:14px}#rail button[aria-pressed=true] kbd{color:inherit}
-#menu{position:fixed;z-index:8;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 6px 24px #0005;min-width:200px;display:grid}
+#menu{position:fixed;z-index:10;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 6px 24px #0005;min-width:200px;display:grid}
 #menu button{justify-content:space-between;min-height:36px}
 #dHelp{width:min(560px,calc(100vw - 32px));max-height:86vh;overflow:auto}#dHelp dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:0 0 14px}#dHelp dt{font-weight:600}#dHelp dd{margin:0;color:var(--dim)}
 #rail{border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:1px;overflow:auto}
@@ -56,7 +56,7 @@ body.drop #stage{outline:4px solid var(--acc);outline-offset:-8px}
 #strip button.ed::after{content:"";position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#ff7a1a;border:2px solid #fff}
 #peek{position:fixed;width:168px;height:120px;border-radius:8px;overflow:hidden;pointer-events:none;z-index:7;background:var(--hover);box-shadow:0 6px 22px #0007,0 0 0 3px var(--bg);transform-origin:50% 100%;animation:grow .12s ease-out}
 #peek canvas{width:100%;height:100%;object-fit:cover;display:block}@keyframes grow{from{transform:scale(.5)}}
-#zoom{display:flex;align-items:center}#pct{min-width:66px;justify-content:center;padding:0 4px;font-variant-numeric:tabular-nums}
+#zoom{display:flex;align-items:center}#pct{width:62px;height:34px;text-align:center;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-variant-numeric:tabular-nums;user-select:text}#pct:disabled{opacity:.35}#bFit[aria-pressed=true]{color:var(--acc);font-weight:600}
 dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:20px;width:min(380px,calc(100vw - 32px))}
 dialog::backdrop{background:#0007}
 dialog h2{font-size:20px;margin:0 0 14px;font-weight:600}dialog p{margin:0 0 14px;color:var(--dim)}
@@ -94,13 +94,14 @@ body{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 <section id="gT"><label for="font">Font</label><select id="font"></select><div class="two"><button id="bB" title="Bold"><b>Bold</b></button><button id="bI" title="Italic"><i>Italic</i></button></div></section>
 <section id="gB"><label class="ck"><input type="checkbox" id="bgOn"><span id="bgL">Fill</span></label><div class="two" id="bgX"><input type="color" id="bgC" aria-label="Fill color"><input type="range" id="bgO" min="5" max="100" aria-label="Fill opacity"><output id="bgV"></output></div></section>
 <section id="gG"><label class="ck"><input type="checkbox" id="glOn">Glow</label><div class="two" id="glX"><input type="color" id="glC" aria-label="Glow color"><input type="range" id="glW" min="1" max="20" aria-label="Glow thickness"></div></section>
+<section id="gP"><label class="ck"><input type="checkbox" id="bdOn">Border</label><div class="two" id="bdX"><input type="color" id="bdC" aria-label="Border color"><input type="range" id="bdW" min="1" max="20" aria-label="Border thickness"></div></section>
 <section id="gI"><label for="fade">Image opacity <output id="fadeV"></output></label><input type="range" id="fade" min="0" max="100"></section>
 <div class="two" id="acts"><button id="bDup">Duplicate</button><button id="bDel">Delete</button></div>
 <div class="two" id="cropbar"><button id="cropNo">Cancel</button><button id="cropYes" class="main">Crop</button></div>
 <div id="hint"></div>
 </aside>
 <main id="stage" tabindex="-1">
-<div id="empty"><h1>Open an image to mark up</h1><p>Opening one picture also loads the rest of its folder. You can drop files here too, or paste a screenshot with Ctrl+V.</p>
+<div id="empty"><h1>Open an image to mark up</h1><p>Opening one picture also loads the rest of its folder. You can drop files here too, or paste a screenshot with Ctrl+V. Press Esc to close.</p>
 <div><button class="main" id="eOpen">Open image</button><button id="eFolder">Open folder</button><button id="eDef">Make default viewer</button></div><p id="ver"></p></div>
 <div id="paper" hidden><canvas id="c"></canvas><svg id="ov"></svg></div>
 </main>
@@ -108,7 +109,7 @@ body{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 <button id="prev" aria-label="Previous image" title="Previous image (Left arrow)"><svg class="i"><use href="#i-l"/></svg></button>
 <div id="strip"></div>
 <button id="next" aria-label="Next image" title="Next image (Right arrow)"><svg class="i"><use href="#i-r"/></svg></button>
-<div id="zoom"><button id="zOut" aria-label="Zoom out">−</button><button id="pct" title="Switch between fit and 100%">Fit</button><button id="zIn" aria-label="Zoom in">+</button></div>
+<div id="zoom"><button id="zOut" aria-label="Zoom out">−</button><input id="pct" autocomplete="off" aria-label="Zoom percentage" title="Type a zoom level, 5 to 800, and press Enter"><button id="zIn" aria-label="Zoom in">+</button><button id="bFit" title="Fit the window (Ctrl+0)">Fit</button></div>
 </footer>
 <dialog id="dSize"><h2>Make smaller</h2><p id="now"></p>
 <div class="row pre" id="pre"></div>
@@ -130,9 +131,9 @@ body{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}
 {
 const $=i=>document.getElementById(i), store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const IC={img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5-5 3 3 4-5 5 6"/>',dir:'<path d="M3 6h6l2 2h10v11H3z"/>',undo:'<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/>',redo:'<path d="M16 5l4 4-4 4M20 9H10a5 5 0 000 10h4"/>',size:'<path d="M20 4l-7 7M13 6v5h5M4 20l7-7M6 13h5v5"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',
-select:'<path d="M6 3l13 9-6 1-3 6z"/>',arrow:'<path d="M5 19L19 5M10 5h9v9"/>',line:'<path d="M5 19L19 5"/>',ellipse:'<ellipse cx="12" cy="12" rx="9" ry="7"/>',rect:'<rect x="3" y="5" width="18" height="14"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',step:'<circle cx="12" cy="12" r="9"/><path d="M10 9l2-1.500v9"/>',hi:'<path d="M9 14l7-10 4 3-7 10H9zM4 20h11"/>',blur:'<path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>',cover:'<rect x="3" y="7" width="18" height="10" fill="currentColor"/>',crop:'<path d="M7 2v15h15M2 7h15v15"/>'};
+select:'<path d="M6 3l13 9-6 1-3 6z"/>',arrow:'<path d="M5 19L19 5M10 5h9v9"/>',line:'<path d="M5 19L19 5"/>',ellipse:'<ellipse cx="12" cy="12" rx="9" ry="7"/>',rect:'<rect x="3" y="5" width="18" height="14"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',step:'<circle cx="12" cy="12" r="9"/><path d="M10 9l2-1.500v9"/>',hi:'<path d="M9 14l7-10 4 3-7 10H9zM4 20h11"/>',blur:'<path d="M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>',cover:'<rect x="3" y="7" width="18" height="10" fill="currentColor"/>',crop:'<path d="M7 2v15h15M2 7h15v15"/>',snip:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 12h6M12 9v6"/>'};
 $('defs').innerHTML=Object.entries(IC).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('');
-const TOOLS=[['select','Select','V','Click an item to select it, or drag a box around several. Shift+click adds more. The mouse wheel changes image'],['arrow','Arrow','A','Drag towards what you are pointing at'],['line','Line','L','Drag to draw. Hold Shift for straight angles'],['ellipse','Circle','O','Drag to draw. Hold Shift for a perfect circle'],['rect','Box','R','Drag to draw. Hold Shift for a square'],['pen','Pen','P','Draw freehand'],['text','Text','T','Click where the text should go. Double-click text to edit it'],['step','Number','N','Each click adds the next number'],['hi','Highlight','H','Drag over what you want to highlight'],['blur','Blur','B','Drag over an area. Strength can be changed afterwards'],['cover','Cover','X','Solid black box, safest for private details'],['crop','Crop','C','Drag the area to keep, then press Enter']];
+const TOOLS=[['select','Select','V','Click an item to select it, or drag a box around several. Shift+click adds more. The mouse wheel changes image'],['arrow','Arrow','A','Drag towards what you are pointing at'],['line','Line','L','Drag to draw. Hold Shift for straight angles'],['ellipse','Circle','O','Drag to draw. Hold Shift for a perfect circle'],['rect','Box','R','Drag to draw. Hold Shift for a square'],['pen','Pen','P','Draw freehand'],['text','Text','T','Click where the text should go. Double-click text to edit it'],['step','Number','N','Each click adds the next number'],['hi','Highlight','H','Drag over what you want to highlight'],['blur','Blur','B','Drag over an area. Strength can be changed afterwards'],['cover','Cover','X','Solid black box, safest for private details'],['crop','Crop','C','Drag the area to keep, then press Enter'],['snip','Snip','S','Drag over the part to copy, then press Ctrl+C. The image is not changed']];
 $('rail').innerHTML=TOOLS.map(t=>`<button data-t="${t[0]}" title="${t[1]} (${t[2]})"><svg class="i"><use href="#i-${t[0]}"/></svg>${t[1]}<kbd>${t[2]}</kbd></button>`).join('');
 const COL=['#e5141e','#ff7a1a','#ffd400','#17a34a','#1463ff','#000000','#ffffff'];
 $('cols').innerHTML=COL.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')+'<input type="color" id="pick" aria-label="Other color">';
@@ -143,16 +144,19 @@ const TIPS=[['none','None',''],['solid','Solid','<path d="M23 8l-9-5v10z" fill="
 for(const[id,end]of[['t0','Start'],['t1','End']])$(id).innerHTML=TIPS.map(([v,n,d])=>`<button data-v="${v}" title="${n}" aria-label="${end} tip: ${n}"><svg viewBox="0 0 26 16" width="26" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${id==='t0'?' style="transform:scaleX(-1)"':''}><path d="M4 8H${v==='solid'?15:21}"/>${d}</svg></button>`).join('');
 $('font').innerHTML=FONTS.map(f=>`<option style="font-family:'${f}'">${f}</option>`).join('');
 // the style given to the next new item
-const st={c:COL[0],size:5,font:'Segoe UI',b:true,i:false,text:{on:false,c:'#ffffff',o:1},shape:{on:false,c:'#ffd400',o:.3},gl:{on:false,c:'#ffffff',w:8}};
+const st={c:COL[0],size:5,font:'Segoe UI',b:true,i:false,text:{on:false,c:'#ffffff',o:1},shape:{on:false,c:'#ffd400',o:.3},gl:{on:false,c:'#ffffff',w:8},pic:{on:false,c:'#ffffff',w:4}};
 try{Object.assign(st,JSON.parse(store.get('mk-style','{}')))}catch{}
 // these always start the same: solid items, one arrow head, plain lines. tips = [start, end]
 delete st.hd;delete st.he;Object.assign(st,{o:1,tips:{arrow:['none','solid'],line:['none','none'],pen:['none','none']}});
 const keep=()=>store.set('mk-style',JSON.stringify(st));
-const DRAWN=['arrow','line','ellipse','rect','pen','text','step'],CAP={c:DRAWN,s:[...DRAWN,'blur'],o:[...DRAWN,'hi'],bg:['ellipse','rect','text'],ar:['arrow','line','pen'],txt:['text'],gl:['text','step']};
+const DRAWN=['arrow','line','ellipse','rect','pen','text','step'],CAP={c:DRAWN,s:[...DRAWN,'blur'],o:[...DRAWN,'hi','img'],bd:['img'],bg:['ellipse','rect','text'],ar:['arrow','line','pen'],txt:['text'],gl:['text','step']};
 const make=(t,geo)=>{const s={t,...geo,c:st.c,s:st.size*unit(),o:CAP.o.includes(t)?st.o:1};if(CAP.bg.includes(t)){const f=st[t==='text'?'text':'shape'];s.bg=f.on?f.c:null;s.bo=f.o}
  if(st.tips[t])[s.t0,s.t1]=st.tips[t];if(t==='text')Object.assign(s,{font:st.font,b:st.b,i:st.i});if(CAP.gl.includes(t)){s.gc=st.gl.on?st.gl.c:null;s.gw=st.gl.w}return s};
 const c=$('c'),g=c.getContext('2d'),ov=$('ov'),stage=$('stage'),paper=$('paper');
-const BOX=['ellipse','rect','hi','blur','cover','crop'],LIN=['arrow','line'];
+const BOX=['ellipse','rect','hi','blur','cover','crop','snip','img'],AREA=['crop','snip'],LIN=['arrow','line'];
+// Pasted pictures. An item only holds the key, so undo steps stay small
+const PICS=new Map;
+async function addPic(id,data,type='image/png'){if(!PICS.has(id)){const src=await decode(new Blob([data],{type}));PICS.set(id,{src,w:src.width,h:src.height,data,type})}return PICS.get(id)}
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)};
 const mk=(w,h)=>{const k=document.createElement('canvas');k.width=Math.max(1,Math.round(w));k.height=Math.max(1,Math.round(h));return k};
 // shrink by halves so detail stays clean
@@ -190,11 +194,12 @@ function draw1(x,s){x.save();x.strokeStyle=x.fillStyle=s.c;x.lineWidth=s.s;x.lin
   if(s.gc)L.forEach((l,i)=>at(l,i,'strokeText'));L.forEach((l,i)=>at(l,i,'fillText'))}
  else if(s.t==='step'){const r=s.s*3.6;x.arc(s.x,s.y,r,0,7);x.fill();if(s.gc){x.lineWidth=r*s.gw*.03;x.strokeStyle=s.gc;x.stroke()}x.fillStyle=light(s.c)?'#000':'#fff';x.font=font(r*1.15);x.textAlign='center';x.textBaseline='middle';x.fillText(s.n,s.x,s.y+r*.05)}
  else if(s.t==='hi'){x.globalCompositeOperation='multiply';x.fillStyle='#ffe800';x.fillRect(b.x,b.y,b.w,b.h)}
+ else if(s.t==='img'){const p=PICS.get(s.k);x.imageSmoothingQuality='high';if(p)x.drawImage(p.src,b.x,b.y,b.w,b.h);if(s.bd){x.strokeStyle=s.bd;x.lineJoin='miter';x.strokeRect(b.x,b.y,b.w,b.h)}}
  else if(s.t==='cover'){x.fillStyle='#000';x.fillRect(b.x,b.y,b.w,b.h)}
  else if(s.t==='blur'){const X=Math.max(0,Math.floor(b.x)),Y=Math.max(0,Math.floor(b.y)),W=Math.min(x.canvas.width,Math.ceil(b.x+b.w))-X,H=Math.min(x.canvas.height,Math.ceil(b.y+b.h))-Y;
   if(W>1&&H>1){const k=Math.max(3,s.s*2.6);const t=shrink(x.canvas,X,Y,W,H,Math.max(1,Math.round(W/k)),Math.max(1,Math.round(H/k)));x.clearRect(X,Y,W,H);x.imageSmoothingQuality='high';x.drawImage(t,0,0,t.width,t.height,X,Y,W,H)}}
  x.restore()}
-function paint(x){x.save();x.globalAlpha=doc.fade;x.drawImage(doc.base.src,0,0,doc.base.w,doc.base.h);x.restore();for(const s of doc.shapes)if(s!==ed?.s)draw(x,s)}
+function paint(x,d=doc,src=d.base.src){x.save();x.globalAlpha=d.fade;x.drawImage(src,0,0,d.base.w,d.base.h);x.restore();for(const s of d.shapes)if(s!==ed?.s)draw(x,s)}
 let raf=0;const render=()=>{raf||=requestAnimationFrame(()=>{raf=0;if(!doc?.base.src)return;const{w,h}=doc.base;if(c.width!==w||c.height!==h){c.width=w;c.height=h}else g.clearRect(0,0,w,h);paint(g);if(drag?.s)draw(g,drag.s);overlay()})};
 
 function bounds(s){if(s.x2!==undefined)return box(s);if(s.t==='pen'){const X=s.p.map(p=>p[0]),Y=s.p.map(p=>p[1]),x=X.reduce((a,b)=>Math.min(a,b)),y=Y.reduce((a,b)=>Math.min(a,b));return{x,y,w:X.reduce((a,b)=>Math.max(a,b))-x,h:Y.reduce((a,b)=>Math.max(a,b))-y}}
@@ -207,25 +212,27 @@ function overlay(){let h='';const z=zoom,W=c.width*z,H=c.height*z,H_=s=>handles(
  if(marq){const b=box(marq);h+=`<rect x="${b.x*z}" y="${b.y*z}" width="${b.w*z}" height="${b.h*z}" fill="#1240e022" stroke="#1240e0"/>`}
  if(crop){const b=box(crop),x=b.x*z,y=b.y*z,w=b.w*z,q=b.h*z;h+=`<path fill="#000a" fill-rule="evenodd" d="M0 0H${W}V${H}H0zM${x} ${y}h${w}v${q}h${-w}z"/><rect x="${x}" y="${y}" width="${w}" height="${q}" fill="none" stroke="#fff" stroke-width="2"/>`+H_(crop)}
  ov.innerHTML=h;
- if(crop){const b=box(crop);$('hint').textContent=`Keep ${Math.round(b.w)} × ${Math.round(b.h)} px`}}
+ if(crop){const b=box(crop);$('hint').textContent=`${tool==='snip'?'Copy':'Keep'} ${Math.round(b.w)} × ${Math.round(b.h)} px`}}
 
 const snap=()=>({base:doc.base,shapes:structuredClone(doc.shapes),fade:doc.fade});
 function push(s=snap()){doc.undo.push(s);doc.redo=[];ui()}
 const flush=()=>{if(pend){const p=pend;pend=null;push(p)}};
 function hist(a,b){endText();flush();if(!doc||!doc[a].length)return;doc[b].push(snap());Object.assign(doc,doc[a].pop());sel=[];crop=null;layout();ui();render()}
 const undo=()=>hist('undo','redo'),redo=()=>hist('redo','undo');
-const dirty=i=>!!i.doc&&i.doc.undo.length!==i.saved;
+// Unsaved means: not the original any more, and not the same as the last saved copy. How it got there doesn't matter
+const state=d=>({base:d.base,fade:d.fade,shapes:JSON.stringify(d.shapes)});
+const dirty=i=>{const d=i.doc;if(!d||d.base===i.orig&&d.fade===1&&!d.shapes.length)return false;const a=i.saved;return!(a&&a.base===d.base&&a.fade===d.fade&&a.shapes===JSON.stringify(d.shapes))};
 
 function ui(){const on=!!doc,it=items[cur];
- for(const b of['bResize','bCopy','bSave','zIn','zOut','pct'])$(b).disabled=!on;
+ for(const b of['bResize','bCopy','bSave','zIn','zOut','pct','bFit'])$(b).disabled=!on;
  $('bUndo').disabled=!doc?.undo.length;$('bRedo').disabled=!doc?.redo.length;$('prev').disabled=cur<1;$('next').disabled=cur>=items.length-1;
  $('empty').hidden=items.length>0;$('paper').hidden=!on;$('foot').hidden=!items.length;$('opts').hidden=!on;panel();
  $('name').textContent=it?`${it.name}${on?`  (${doc.base.w} × ${doc.base.h})`:''}${items.length>1?`  ${cur+1} of ${items.length}`:''}`:'';
  document.querySelectorAll('#rail button').forEach(b=>{b.disabled=!on;b.setAttribute('aria-pressed',on&&b.dataset.t===tool)});
  if(it)it.el.classList.toggle('ed',dirty(it))}
 function panel(){if(!doc)return;const T=sel.length?sel.map(s=>s.t):[tool],can=k=>T.some(t=>CAP[k].includes(t)),of=k=>sel.find(s=>CAP[k].includes(s.t));
- for(const[i,k]of[['gC','c'],['gS','s'],['gO','o'],['gA','ar'],['gT','txt'],['gB','bg'],['gG','gl']])$(i).hidden=!can(k);
- $('gI').hidden=sel.length>0||tool!=='select';$('acts').hidden=!sel.length;$('cropbar').hidden=!crop;
+ for(const[i,k]of[['gC','c'],['gS','s'],['gO','o'],['gA','ar'],['gT','txt'],['gB','bg'],['gG','gl'],['gP','bd']])$(i).hidden=!can(k);
+ $('gI').hidden=sel.length>0||tool!=='select';$('acts').hidden=!sel.length;$('cropbar').hidden=!crop;$('cropYes').textContent=tool==='snip'?'Copy area':'Crop';
  const col=of('c')?.c||st.c;document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===col));$('pick').value=col;
  const z=of('s');$('size').value=z?Math.round(z.s/unit()):st.size;$('sizeL').textContent=T.every(t=>t==='blur')?'Strength':T.every(t=>t==='text')?'Text size':'Size';
  const pc=v=>Math.round(v*100),o=pc(of('o')?.o??st.o);$('op').value=o;$('opV').value=o+'%';
@@ -233,10 +240,11 @@ function panel(){if(!doc)return;const T=sel.length?sel.map(s=>s.t):[tool],can=k=
  const t=of('txt')||st;$('font').value=t.font;$('bB').setAttribute('aria-pressed',!!t.b);$('bI').setAttribute('aria-pressed',!!t.i);
  const b=of('bg'),isT=(b?.t||tool)==='text',d=st[isT?'text':'shape'],on=b?!!b.bg:d.on,bo=pc(b?.bo??d.o);$('bgL').textContent=isT?'Background':'Fill';$('bgOn').checked=on;$('bgX').hidden=!on;$('bgC').value=b?.bg||d.c;$('bgO').value=bo;$('bgV').value=bo+'%';
  const g_=of('gl'),gOn=g_?!!g_.gc:st.gl.on;$('glOn').checked=gOn;$('glX').hidden=!gOn;$('glC').value=g_?.gc||st.gl.c;$('glW').value=g_?.gw||st.gl.w;
+ const pi=of('bd');if(pi){$('bdOn').checked=!!pi.bd;$('bdX').hidden=!pi.bd;$('bdC').value=pi.bd||st.pic.c;$('bdW').value=Math.round(pi.s/unit())}
  $('fade').value=pc(doc.fade);$('fadeV').value=pc(doc.fade)+'%';
- if(!crop)$('hint').textContent=sel.length>1?sel.length+' items selected. Drag any of them to move them together.':sel.length?'Drag to move. Arrow keys nudge it after you click it. Press Esc to deselect.':TOOLS.find(t=>t[0]===tool)[3]+(tool==='select'||tool==='crop'?'':'. Hold Alt to draw on top of another item')}
+ if(!crop)$('hint').textContent=sel.length>1?sel.length+' items selected. Drag any of them to move them together.':sel.length?(sel[0].t==='img'?'Drag a corner to resize it. ':'')+'Drag to move. Arrow keys nudge it after you click it. Press Esc to deselect.':TOOLS.find(t=>t[0]===tool)[3]+(tool==='select'||AREA.includes(tool)?'':'. Hold Alt to draw on top of another item')}
 function layout(){if(!doc)return;const{w,h}=doc.base;if(fit)zoom=Math.min(1,(stage.clientWidth-32)/w,(stage.clientHeight-32)/h);zoom=Math.max(.02,zoom);
- c.style.width=w*zoom+'px';c.style.height=h*zoom+'px';stage.style.overflow=fit?'hidden':'auto';$('pct').textContent=(fit?'Fit ':'')+Math.round(zoom*100)+'%';if(c.width)overlay()}
+ c.style.width=w*zoom+'px';c.style.height=h*zoom+'px';stage.style.overflow=fit?'hidden':'auto';if(document.activeElement!==$('pct'))$('pct').value=Math.round(zoom*100)+'%';$('bFit').setAttribute('aria-pressed',fit);if(c.width)overlay()}
 function setZoom(z,e){if(!doc)return;endText();const r=c.getBoundingClientRect(),S=stage.getBoundingClientRect(),mx=e?e.clientX:S.x+S.width/2,my=e?e.clientY:S.y+S.height/2,px=(mx-r.x)/zoom,py=(my-r.y)/zoom;
  fit=false;zoom=Math.min(8,Math.max(.05,z));layout();const q=c.getBoundingClientRect();stage.scrollLeft+=q.x+px*zoom-mx;stage.scrollTop+=q.y+py*zoom-my}
 new ResizeObserver(()=>{if(ed)return;layout()}).observe(stage);
@@ -246,9 +254,9 @@ const isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|bmp|avif|svg|ico)
 async function decode(f){try{return await createImageBitmap(f)}catch(e){const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();const k=mk(i.naturalWidth||1000,i.naturalHeight||1000);k.getContext('2d').drawImage(i,0,0,k.width,k.height);return k}finally{URL.revokeObjectURL(u)}}}
 const MIME={jpg:'jpeg',jfif:'jpeg',svg:'svg+xml',ico:'x-icon'};
 const load=async it=>it.file||new Blob([await api.read(it.path)],{type:'image/'+(e=>MIME[e]||e)(it.name.split('.').pop().toLowerCase())});
-const entry=f=>{const el=document.createElement('button');el.title=f.name;el.setAttribute('aria-label',f.name);const it={file:f.file,path:f.path,name:f.name,el,doc:null,saved:0};el._it=it;el.onclick=()=>show(items.indexOf(it));return it};
+const entry=f=>{const el=document.createElement('button');el.title=f.name;el.setAttribute('aria-label',f.name);const it={file:f.file,path:f.path,name:f.name,el,doc:null,saved:null};el._it=it;el.onclick=()=>show(items.indexOf(it));return it};
 function open(r,add){if(!r)return;const l=r.list;if(!l.length){toast('No images found there');return}
- const go=()=>{endText();api.used();if(!add){io.disconnect();queue=[];items=[];cur=-1;doc=null;$('strip').textContent=''}
+ const go=()=>{endText();api.used();if(!add){io.disconnect();queue=[];items=[];cur=-1;doc=null;PICS.clear();$('strip').textContent=''}
   const at=items.length;for(const f of l){const it=entry(f);items.push(it);$('strip').append(it.el);io.observe(it.el)}
   show(at+(r.at||0))};
  endText();const n=items.filter(dirty).length;
@@ -269,7 +277,7 @@ async function show(i){if(i<0||i>=items.length||i===cur)return;endText();flush()
  api.title(it.name);$('name').textContent=it.name;$('prev').disabled=i<1;$('next').disabled=i>=items.length-1;
  let b;try{b=await decode(await load(it))}catch{if(t===tok){ui();toast('Can’t open '+it.name)}return}
  if(t!==tok||items[i]!==it){b.close?.();return}
- if(it.doc)it.orig.src=b;else{it.orig={src:b,w:b.width,h:b.height};it.doc={base:it.orig,shapes:[],fade:1,undo:[],redo:[]};it.saved=0}
+ if(it.doc)it.orig.src=b;else{it.orig={src:b,w:b.width,h:b.height};it.doc={base:it.orig,shapes:[],fade:1,undo:[],redo:[]};it.saved=null}
  doc=it.doc;ui();layout();render()}
 
 // ---- drawing
@@ -287,14 +295,14 @@ const move=(s,dx,dy)=>{if(s.p)s.p=s.p.map(q=>[q[0]+dx,q[1]+dy]);for(const k of['
 const clamp=p=>[Math.max(0,Math.min(doc.base.w,p[0])),Math.max(0,Math.min(doc.base.h,p[1]))];
 function snapTo(s,o,p){let dx=p[0]-o[0],dy=p[1]-o[1];if(LIN.includes(s.t)){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4,d=Math.hypot(dx,dy);return[o[0]+Math.cos(a)*d,o[1]+Math.sin(a)*d]}const d=Math.max(Math.abs(dx),Math.abs(dy));return[o[0]+Math.sign(dx||1)*d,o[1]+Math.sign(dy||1)*d]}
 const pan=p=>({go(q){stage.scrollLeft-=(q[0]-p[0])*zoom;stage.scrollTop-=(q[1]-p[1])*zoom},end(){}});
-const at=(p,alt)=>{if(alt||tool==='crop')return;const h=hit(p);return tool==='pen'&&h?.t==='pen'?undefined:h}; // the pen can cross its own strokes
+const at=(p,alt)=>{if(alt||AREA.includes(tool))return;const h=hit(p);return tool==='pen'&&h?.t==='pen'?undefined:h}; // the pen can cross its own strokes
 c.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
 c.addEventListener('pointerdown',e=>{if(!doc)return;$('menu').hidden=true;if(e.button===1&&!fit){drag=pan(pt(e));c.setPointerCapture(e.pointerId);return}if(e.button)return;flush();if(ed){endText();e.preventDefault();return}const p=pt(e);
- const reshape=(s,k)=>{const o=[s[k[0]==='x1'?'x2':'x1'],s[k[1]==='y1'?'y2':'y1']],b=snap(),isC=s===crop;let ch=false;return{go(q,sh){if(sh)q=snapTo(s,o,q);if(isC)q=clamp(q);s[k[0]]=q[0];s[k[1]]=q[1];ch=true},end(){if(ch&&!isC)push(b)}}};
+ const reshape=(s,k)=>{const o=[s[k[0]==='x1'?'x2':'x1'],s[k[1]==='y1'?'y2':'y1']],b=snap(),isC=s===crop;let ch=false;const w0=Math.abs(s.x2-s.x1)||1,h0=Math.abs(s.y2-s.y1)||1;return{go(q,sh){if(s.t==='img'){const f=Math.max(Math.abs(q[0]-o[0])/w0,Math.abs(q[1]-o[1])/h0,12/zoom/Math.min(w0,h0));q=[o[0]+(q[0]<o[0]?-1:1)*w0*f,o[1]+(q[1]<o[1]?-1:1)*h0*f]}else if(sh)q=snapTo(s,o,q);if(isC)q=clamp(q);s[k[0]]=q[0];s[k[1]]=q[1];ch=true},end(){if(ch&&!isC)push(b)}}};
  let k,h;
- if(tool==='crop'){if(k=grab(crop,p))drag=reshape(crop,k);
+ if(AREA.includes(tool)){if(k=grab(crop,p))drag=reshape(crop,k);
   else{const b=crop&&box(crop);if(b&&p[0]>b.x&&p[0]<b.x+b.w&&p[1]>b.y&&p[1]<b.y+b.h&&(b.w<doc.base.w-1||b.h<doc.base.h-1)){let l=p;drag={go(q){const n=box(crop),dx=Math.max(-n.x,Math.min(doc.base.w-n.x-n.w,q[0]-l[0])),dy=Math.max(-n.y,Math.min(doc.base.h-n.y-n.h,q[1]-l[1]));move(crop,dx,dy);l=q},end(){}}}
-   else{const q=clamp(p);crop={t:'crop',x1:q[0],y1:q[1],x2:q[0],y2:q[1]};drag={go(q,sh){if(sh)q=snapTo(crop,p,q);[crop.x2,crop.y2]=clamp(q)},end(){const b=box(crop);if(b.w<3||b.h<3)crop=null;ui()}}}}}
+   else{const q=clamp(p);crop={t:tool,x1:q[0],y1:q[1],x2:q[0],y2:q[1]};drag={go(q,sh){if(sh)q=snapTo(crop,p,q);[crop.x2,crop.y2]=clamp(q)},end(){const b=box(crop);if(b.w<3||b.h<3)crop=null;ui()}}}}}
  else if(!e.altKey&&!e.shiftKey&&sel.length===1&&(k=grab(sel[0],p)))drag=reshape(sel[0],k);
  else if(h=at(p,e.altKey)){picked=true;if(e.shiftKey){sel=sel.includes(h)?sel.filter(s=>s!==h):[...sel,h]}
   else{const was=sel.includes(h);if(!was)sel=[h];const b=snap();let l=p,ch=false;drag={go(q){if(!ch&&Math.hypot(q[0]-p[0],q[1]-p[1])<3/zoom)return;sel.forEach(s=>move(s,q[0]-l[0],q[1]-l[1]));l=q;ch=true},end(){if(ch)push(b);else if(was)sel=[h]}}}ui()}
@@ -319,30 +327,37 @@ function del(){if(!sel.length)return;push();doc.shapes=doc.shapes.filter(s=>!sel
 // ---- copy and paste items (also between images and windows)
 const MARK='Image Markup items';let hop=0;
 const inOrder=()=>doc.shapes.filter(s=>sel.includes(s));
-async function copyItems(){const r={items:structuredClone(inOrder()),w:doc.base.w,h:doc.base.h,u:unit(),from:tag()};hop=0;await api.setItems(r,MARK);return r.items.length}
+async function copyItems(){const pics={};for(const s of inOrder())if(s.k&&PICS.has(s.k)){const{data,type}=PICS.get(s.k);pics[s.k]={data,type}}const r={pics,items:structuredClone(inOrder()),w:doc.base.w,h:doc.base.h,u:unit(),from:tag()};hop=0;await api.setItems(r,MARK);return r.items.length}
 const tag=()=>items[cur].path||items[cur].name;
-function addItems(r){if(!r?.items?.length||!doc)return;endText();flush();const same=r.from===tag(),f=unit()/r.u;hop=same?hop+1:0;const off=same?hop*20*unit():0;push();
+async function addItems(r){if(!r?.items?.length||!doc)return;endText();flush();const d=doc;for(const[id,q]of Object.entries(r.pics||{}))if(!PICS.has(id))await addPic(id,q.data,q.type);if(doc!==d)return;const same=r.from===tag(),f=unit()/r.u;hop=same?hop+1:0;const off=same?hop*20*unit():0;push();
  const n=structuredClone(r.items),X=[],Y=[];for(const s of n){for(const k of['x','y','x1','y1','x2','y2','s'])if(k in s)s[k]*=f;if(s.p)s.p=s.p.map(q=>[q[0]*f,q[1]*f])}
  // same relative place, kept inside the picture
  for(const s of n){const b=bounds(s);X.push(b.x,b.x+b.w);Y.push(b.y,b.y+b.h)}
  const x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),W=doc.base.w,H=doc.base.h,cx=(x0+x1)/2/(r.w*f)*W,cy=(y0+y1)/2/(r.h*f)*H;
  const fitIn=(want,len,max)=>len>=max?(max-len)/2:Math.max(0,Math.min(max-len,want));
  const dx=fitIn(cx-(x1-x0)/2+off,x1-x0,W)-x0,dy=fitIn(cy-(y1-y0)/2+off,y1-y0,H)-y0;n.forEach(s=>move(s,dx,dy));
- doc.shapes.push(...n);sel=n;picked=true;if(tool==='crop'){tool='select';crop=null}ui();render()}
+ doc.shapes.push(...n);sel=n;picked=true;if(AREA.includes(tool)){tool='select';crop=null}ui();render()}
+// A copied picture lands as an item: at the mouse from the menu, otherwise in the middle of what is on screen
+async function addPicture(file,where){const d=doc,id=crypto.randomUUID();endText();flush();let p;try{p=await addPic(id,await file.arrayBuffer(),file.type)}catch{toast('Can’t paste that picture');return}if(doc!==d)return;
+ const W=d.base.w,H=d.base.h,f=Math.min(1,W*.8/p.w,H*.8/p.h),w=p.w*f,h=p.h*f,r=c.getBoundingClientRect(),S=stage.getBoundingClientRect(),mid=(a,b,A,B,o)=>((Math.max(a,A)+Math.min(b,B))/2-o)/zoom;
+ const m=where||[mid(r.left,r.right,S.left,S.right,r.left),mid(r.top,r.bottom,S.top,S.bottom,r.top)],put=(v,len,max)=>Math.max(0,Math.min(max-len,v-len/2));let x=put(m[0],w,W),y=put(m[1],h,H);
+ while(d.shapes.some(s=>s.t==='img'&&Math.abs(s.x1-x)<1&&Math.abs(s.y1-y)<1)){x+=20*unit();y+=20*unit()}
+ push();const s={t:'img',k:id,x1:x,y1:y,x2:x+w,y2:y+h,s:st.pic.w*unit(),bd:st.pic.on?st.pic.c:null,o:1};d.shapes.push(s);sel=[s];picked=true;tool='select';crop=null;ui();render()}
 const dup=()=>{if(sel.length){hop=0;addItems({items:inOrder(),w:doc.base.w,h:doc.base.h,u:unit(),from:tag()})}};
 const nItems=n=>n===1?'1 item':n+' items';
 const copySel=async()=>{const n=await copyItems();toast(`Copied ${nItems(n)}. To copy the whole image, use the Copy button`)};
 const cutSel=async()=>{await copyItems();del()};
 const order=front=>{const m=inOrder();push();const r=doc.shapes.filter(s=>!sel.includes(s));doc.shapes=front?[...r,...m]:[...m,...r];ui();render()};
-stage.addEventListener('contextmenu',async e=>{if(!doc||ed||crop)return;e.preventDefault();flush();const X=e.clientX,Y=e.clientY,h=at(pt(e));if(h&&!sel.includes(h)){sel=[h];picked=true}else if(!h)sel=[];ui();render();
- const has=await api.getItems(),M=h?[['Copy','Ctrl+C',copySel],['Cut','Ctrl+X',cutSel],['Duplicate','Ctrl+D',dup],['Bring to front','',()=>order(true)],['Send to back','',()=>order(false)],['Delete','Del',del]]
-  :[...(has?[['Paste '+nItems(has.items.length),'Ctrl+V',()=>addItems(has)]]:[]),['Copy whole image','',()=>$('bCopy').click()],...(doc.shapes.length?[['Select all items','Ctrl+A',all]]:[])];
- const m=$('menu');m.replaceChildren(...M.map(([t,k,f])=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.append(t);const q=document.createElement('kbd');q.textContent=k;b.append(q);b.onclick=()=>{m.hidden=true;f()};return b}));
- m.hidden=false;m.style.left=Math.min(X,innerWidth-m.offsetWidth-6)+'px';m.style.top=Math.min(Y,innerHeight-m.offsetHeight-6)+'px'});
+stage.addEventListener('contextmenu',e=>{if(!doc||ed||crop)return;e.preventDefault();flush();const X=e.clientX,Y=e.clientY,p=pt(e),h=at(p);if(h&&!sel.includes(h)){sel=[h];picked=true}else if(!h)sel=[];ui();render();
+ popMenu(X,Y,h?[['Copy','Ctrl+C',copySel],['Cut','Ctrl+X',cutSel],['Duplicate','Ctrl+D',dup],['Bring to front','',()=>order(true)],['Send to back','',()=>order(false)],['Delete','Del',del]]
+  :[['Paste','Ctrl+V',()=>paste(false,p)],['Paste as new image','Ctrl+Shift+V',()=>paste(true)],['Copy whole image','',()=>$('bCopy').click()],...(doc.shapes.length?[['Select all items','Ctrl+A',all]]:[])])});
+function popMenu(X,Y,M){const m=$('menu');m.replaceChildren(...M.map(([t,k,f])=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.append(t);const q=document.createElement('kbd');q.textContent=k;b.append(q);b.onclick=()=>{m.hidden=true;f()};return b}));
+ m.hidden=false;m.style.left=Math.min(X,innerWidth-m.offsetWidth-6)+'px';m.style.top=Math.min(Y,innerHeight-m.offsetHeight-6)+'px'}
+$('strip').addEventListener('contextmenu',e=>{const it=e.target.closest('button')?._it;if(!it)return;e.preventDefault();popMenu(e.clientX,e.clientY,[['Copy image','',()=>copyImage(it)]])});
 addEventListener('pointerdown',e=>{if(!$('menu').contains(e.target))$('menu').hidden=true},true);addEventListener('blur',()=>$('menu').hidden=true);
-function all(){if(tool==='crop')setTool('select');sel=[...doc.shapes];picked=true;ui();render()}
+function all(){if(AREA.includes(tool))setTool('select');sel=[...doc.shapes];picked=true;ui();render()}
 function setTool(t){if(!doc)return;endText();flush();tool=t;sel=[];crop=t==='crop'?{t:'crop',x1:0,y1:0,x2:doc.base.w,y2:doc.base.h}:null;ui();render()}
-function doCrop(){if(!crop)return;const b=box(crop),x=Math.round(b.x),y=Math.round(b.y),w=Math.min(doc.base.w-x,Math.round(b.w)),h=Math.min(doc.base.h-y,Math.round(b.h));
+function doCrop(){if(!crop)return;if(tool==='snip'){copySnip();return}const b=box(crop),x=Math.round(b.x),y=Math.round(b.y),w=Math.min(doc.base.w-x,Math.round(b.w)),h=Math.min(doc.base.h-y,Math.round(b.h));
  if(w<1||h<1)return;if(w<doc.base.w||h<doc.base.h){push();const k=mk(w,h);k.getContext('2d').drawImage(doc.base.src,-x,-y,doc.base.w,doc.base.h);doc.base={src:k,w,h};doc.shapes=structuredClone(doc.shapes);doc.shapes.forEach(s=>move(s,-x,-y))}
  crop=null;fit=true;tool='select';ui();layout();render()}
 $('rail').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)};
@@ -358,13 +373,15 @@ live('op',d=>{const v=$('op').value/100;style('o',s=>s.o=v,sel.length?null:()=>s
 const tipTools=()=>sel.length?[...new Set(sel.map(s=>s.t))].filter(t=>st.tips[t]):[tool];
 for(const n of[0,1])$('t'+n).onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)style('ar',s=>s['t'+n]=v,()=>tipTools().forEach(t=>st.tips[t][n]=v),true)};
 $('bSwap').onclick=()=>style('ar',s=>[s.t0,s.t1]=[s.t1,s.t0],sel.length?null:()=>st.tips[tool]?.reverse(),true);
-$('font').onchange=()=>{const v=$('font').value;style('txt',s=>s.font=v,()=>st.font=v,true)};
+$('font').onchange=()=>{const v=$('font').value;style('txt',s=>s.font=v,()=>st.font=v,true);$('font').blur()};
 for(const[id,k]of[['bB','b'],['bI','i']])$(id).onclick=()=>{const v=$(id).getAttribute('aria-pressed')!=='true';style('txt',s=>s[k]=v,()=>st[k]=v,true)};
 const bgT=()=>st[(sel.find(s=>CAP.bg.includes(s.t))?.t||tool)==='text'?'text':'shape'];
 $('bgOn').onchange=()=>{const d=bgT(),v=$('bgOn').checked;style('bg',s=>{s.bg=v?d.c:null;if(v)s.bo=d.o},()=>d.on=v,true)};
 live('bgC',d=>{const f=bgT(),v=$('bgC').value;style('bg',s=>s.bg=v,()=>f.c=v,d)});live('bgO',d=>{const f=bgT(),v=$('bgO').value/100;style('bg',s=>s.bo=v,()=>f.o=v,d)});
 $('glOn').onchange=()=>{const v=$('glOn').checked;style('gl',s=>{s.gc=v?st.gl.c:null;s.gw=st.gl.w},()=>st.gl.on=v,true)};
 live('glC',d=>{const v=$('glC').value;style('gl',s=>s.gc=v,()=>st.gl.c=v,d)});live('glW',d=>{const v=+$('glW').value;style('gl',s=>s.gw=v,()=>st.gl.w=v,d)});
+$('bdOn').onchange=()=>{const v=$('bdOn').checked;style('bd',s=>{s.bd=v?st.pic.c:null;s.s=st.pic.w*unit()},()=>st.pic.on=v,true)};
+live('bdC',d=>{const v=$('bdC').value;style('bd',s=>s.bd=v,()=>st.pic.c=v,d)});live('bdW',d=>{const v=+$('bdW').value;style('bd',s=>s.s=v*unit(),()=>st.pic.w=v,d)});
 live('fade',d=>{pend||=snap();doc.fade=$('fade').value/100;if(d)flush();panel();render()});
 
 // ---- resize, copy, save
@@ -379,15 +396,24 @@ $('rw').onchange=()=>setW(+$('rw').value);$('rh').onchange=()=>setW(+$('rh').val
 $('rOk').onclick=()=>{setW(+$('rw').value);const w=+$('rw').value,h=+$('rh').value,o=doc.base,f=w/o.w;$('dSize').close();if(w>=o.w)return;push();
  doc.base={src:shrink(o.src,0,0,o.w,o.h,w,h),w,h};doc.shapes=structuredClone(doc.shapes);for(const s of doc.shapes){for(const k of['x','y','x1','y1','x2','y2','s'])if(k in s)s[k]*=f;if(s.p)s.p=s.p.map(q=>[q[0]*f,q[1]*f])}
  sel=[];fit=true;ui();layout();render();toast(`Resized to ${w} × ${h}`)};
-function flat(type,q,white){endText();flush();const k=mk(doc.base.w,doc.base.h),x=k.getContext('2d');if(white||type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}paint(x);return new Promise((r,j)=>k.toBlob(b=>b?r(b):j(Error('Image too large')),type,q))}
-$('bCopy').onclick=async()=>{try{await api.copy(await(await flat('image/png',1,doc.fade<1)).arrayBuffer());toast('Copied. Paste it into an email or document')}catch(e){toast('Could not copy: '+e.message)}};
+function canvasOf(d,src,white){const k=mk(d.base.w,d.base.h),x=k.getContext('2d');if(white){x.fillStyle='#fff';x.fillRect(0,0,k.width,k.height)}paint(x,d,src);return k}
+const blobOf=(k,type,q)=>new Promise((r,j)=>k.toBlob(b=>b?r(b):j(Error('Image too large')),type,q));
+function flat(type,q,white){endText();flush();return blobOf(canvasOf(doc,doc.base.src,white||type==='image/jpeg'),type,q)}
+const toClip=async(k,msg)=>{try{await api.copy(await(await blobOf(k,'image/png')).arrayBuffer());toast(msg)}catch(e){toast('Could not copy: '+e.message)}};
+// The whole image with its markups. An image that isn't on screen is read again first
+async function copyImage(it){endText();flush();let k;try{if(it===items[cur]&&doc)k=canvasOf(doc,doc.base.src,doc.fade<1);
+  else{const d=it.doc,src=d&&d.base!==it.orig?d.base.src:await decode(await load(it));k=canvasOf(d||{base:{w:src.width,h:src.height},shapes:[],fade:1},src,d?.fade<1)}}catch{toast('Can’t open '+it.name);return}
+ await toClip(k,'Copied. Ctrl+V pastes it onto the image you have open')}
+$('bCopy').onclick=()=>copyImage(items[cur]);
+async function copySnip(){if(!crop)return;const b=box(crop),x=Math.round(b.x),y=Math.round(b.y),k=mk(Math.min(doc.base.w-x,Math.round(b.w)),Math.min(doc.base.h-y,Math.round(b.h)));
+ k.getContext('2d').drawImage(canvasOf(doc,doc.base.src,doc.fade<1),-x,-y);setTool('select');await toClip(k,`Copied ${k.width} × ${k.height} px. Ctrl+V pastes it onto the image you have open`)}
 const q=()=>{$('qv').textContent=$('sQ').value+'%';$('qWrap').hidden=$('sFmt').value!=='jpg';const f=doc?.fade<1;$('bgWrap').hidden=!f;$('sFmt').disabled=f&&$('sBg').value==='keep'};$('sBg').onchange=()=>{if($('sBg').value==='keep')$('sFmt').value='png';q()};$('sFmt').onchange=$('sQ').oninput=q;
 $('bSave').onclick=()=>{endText();flush();if(crop)setTool('select');const n=items[cur].name;$('sName').value=n.replace(/\.[^.]+$/,'')+'-marked';$('sBg').value='keep';$('sFmt').value=/\.jpe?g$/i.test(n)&&doc.fade===1?'jpg':'png';q();const p=items[cur].path;$('sNote').textContent=p?'Goes in the same folder as the original, which is not changed.':'You will choose where it goes.';$('sAs').hidden=!p;$('dSave').showModal();$('sName').select()};
 $('sName').onkeydown=e=>{if(e.key==='Enter')$('sOk').click()};
-const save=async ask=>{const it=items[cur],d=doc,len=d.undo.length,ext=$('sFmt').value,name=$('sName').value.trim();$('dSave').close();
+const save=async ask=>{const it=items[cur],d=doc,now=state(d),ext=$('sFmt').value,name=$('sName').value.trim();$('dSave').close();
  try{const b=await flat(ext==='jpg'?'image/jpeg':'image/png',$('sQ').value/100,d.fade<1&&$('sBg').value==='white'),r=await api.save({from:it.path,name,ext,ask,data:await b.arrayBuffer()});
   if(!r){toast('Not saved');return}
-  it.saved=len;it.el.classList.toggle('ed',dirty(it));const i=items.indexOf(it);
+  it.saved=now;it.el.classList.toggle('ed',dirty(it));const i=items.indexOf(it);
   if(r.same&&i>=0&&!items.some(x=>x.path===r.path)){const n=entry(r);items.splice(i+1,0,n);it.el.after(n.el);io.observe(n.el);if(items[cur]!==it&&cur>i)cur++;ui()}
   toast('Saved '+r.name)}catch(e){toast('Could not save: '+(e?.message||e))}};
 $('sOk').onclick=()=>save(false);$('sAs').onclick=()=>save(true);
@@ -396,26 +422,36 @@ $('sOk').onclick=()=>save(false);$('sAs').onclick=()=>save(true);
 const pick=w=>api.pick(w).then(r=>open(r)).catch(e=>toast(e.message)),pickI=()=>pick('files'),pickD=()=>pick('folder');$('eDef').onclick=api.defaults;
 $('bOpen').onclick=$('eOpen').onclick=pickI;$('bFolder').onclick=$('eFolder').onclick=pickD;
 $('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
-$('zIn').onclick=()=>setZoom(zoom*1.25);$('zOut').onclick=()=>setZoom(zoom/1.25);$('pct').onclick=()=>{endText();if(fit)setZoom(1);else{fit=true;layout()}};
+$('zIn').onclick=()=>setZoom(zoom*1.25);$('zOut').onclick=()=>setZoom(zoom/1.25);
+const doFit=()=>{endText();fit=true;layout()};$('bFit').onclick=doFit;
+{const P=$('pct');let was='';P.onfocus=()=>{was=P.value;P.select()};P.onclick=()=>{if(P.selectionStart===P.selectionEnd)P.select()};
+ P.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')P.value=was;if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();P.blur()}};
+ P.onblur=()=>{const v=parseFloat(P.value.replace(',','.'));if(P.value!==was&&v>0)setZoom(v/100);else layout()}}
 let wAt=0,wSum=0;stage.addEventListener('wheel',e=>{if(!doc&&!items.length)return;if(e.ctrlKey){e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0015),e);return}
  if(!fit||drag||crop)return;e.preventDefault();const n=performance.now();if(n-wAt>250)wSum=0;wSum+=e.deltaY||e.deltaX;if(Math.abs(wSum)>=40&&n-wAt>120){show(cur+Math.sign(wSum));wSum=0;wAt=n}},{passive:false});
 $('strip').addEventListener('wheel',e=>{if(e.deltaY){e.preventDefault();$('strip').scrollLeft+=e.deltaY}},{passive:false});
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||ed||drag)return;if(e.key==='F1'){e.preventDefault();$('bHelp').click();return}if(e.key==='Escape'&&!$('menu').hidden){$('menu').hidden=true;return}const k=e.key.toLowerCase(),m=e.ctrlKey||e.metaKey;let ok=true;
- if(m&&k==='o')pickI();else if(!m&&(e.target.tagName==='SELECT'||e.target.type==='range'&&/^arrow|page|home|end/.test(k)))return;else if(!doc){if(k==='arrowright')show(cur+1);else if(k==='arrowleft')show(cur-1);else ok=false}
- else if(m){if(k==='z')e.shiftKey?redo():undo();else if(k==='y')redo();else if(k==='s')$('bSave').click();else if(k==='c')sel.length?copySel():$('bCopy').click();else if(k==='x')sel.length?cutSel():ok=false;else if(k==='d')dup();else if(k==='a')all();else if(k==='0'){fit=true;layout()}else if(k==='='||k==='+')setZoom(zoom*1.25);else if(k==='-')setZoom(zoom/1.25);else ok=false}
+ if(m&&k==='o')pickI();else if(k==='escape'&&e.target.tagName==='SELECT')e.target.blur();else if(k==='escape'){if(crop)setTool('select');else if(sel.length){sel=[];ui();render()}else if(!e.repeat)api.close()}
+ else if(m&&e.shiftKey&&k==='v')paste(true);else if(!m&&(e.target.tagName==='SELECT'||e.target.type==='range'&&/^arrow|page|home|end/.test(k)))return;else if(!doc){if(k==='arrowright')show(cur+1);else if(k==='arrowleft')show(cur-1);else ok=false}
+ else if(m){if(k==='z')e.shiftKey?redo():undo();else if(k==='y')redo();else if(k==='s')$('bSave').click();else if(k==='c')tool==='snip'&&crop?copySnip():sel.length?copySel():$('bCopy').click();else if(k==='x')sel.length?cutSel():ok=false;else if(k==='d')dup();else if(k==='a')all();else if(k==='0')doFit();else if(k==='1')setZoom(1);else if(k==='='||k==='+')setZoom(zoom*1.25);else if(k==='-')setZoom(zoom/1.25);else ok=false}
  else if(e.altKey)ok=k==='alt';
- else if(k==='delete'||k==='backspace')del();else if(k==='escape'){if(crop)setTool('select');else{sel=[];ui();render()}}else if(k==='enter'&&crop&&e.target.tagName!=='BUTTON')doCrop();
- else if(picked&&sel.length&&/^arrow/.test(k)){if(!e.repeat)push();const d=(e.shiftKey?10:1)/zoom;sel.forEach(s=>move(s,k==='arrowleft'?-d:k==='arrowright'?d:0,k==='arrowup'?-d:k==='arrowdown'?d:0));render()}
+ else if(k==='delete'||k==='backspace')del();else if(k==='enter'&&crop&&e.target.tagName!=='BUTTON')doCrop();
+ else if(picked&&sel.length&&/^arrow/.test(k)){if(!e.repeat)push();const d=(e.shiftKey?10:1)/zoom;sel.forEach(s=>move(s,k==='arrowleft'?-d:k==='arrowright'?d:0,k==='arrowup'?-d:k==='arrowdown'?d:0));ui();render()}
  else if(k==='arrowright'||k==='pagedown')show(cur+1);else if(k==='arrowleft'||k==='pageup')show(cur-1);
  else{const t=TOOLS.find(t=>t[2].toLowerCase()===k);if(t)setTool(t[0]);else ok=false}
  if(ok)e.preventDefault()});
-document.addEventListener('paste',e=>{if(ed||document.querySelector('dialog[open]'))return;if(e.clipboardData.getData('text/plain')===MARK){e.preventDefault();api.getItems().then(addItems);return}const f=[...e.clipboardData.files].filter(isImg);if(f.length){e.preventDefault();open({list:f.map(x=>({file:x,name:x.name==='image.png'?'Pasted image.png':x.name}))},true)}});
+// Ctrl+V arrives as a paste event. The menu and Ctrl+Shift+V ask the window for one
+let asNew=false,where=null;const paste=(n,p)=>{asNew=n;where=p||null;document.activeElement?.blur?.();api.paste()};
+document.addEventListener('paste',e=>{const n=asNew,p=where;asNew=false;where=null;if(ed||e.target.closest?.('input,textarea')||document.querySelector('dialog[open]'))return;e.preventDefault();
+ if(e.clipboardData.getData('text/plain')===MARK){if(doc)api.getItems().then(addItems);return}
+ const f=[...e.clipboardData.files].filter(isImg);if(!f.length){toast('There is no picture to paste');return}
+ if(doc&&!n)(async()=>{for(const x of f)await addPicture(x,p)})();else open({list:f.map(x=>({file:x,name:x.name==='image.png'?'Pasted image.png':x.name}))},true)});
 let dn=0;addEventListener('dragenter',()=>{dn++;document.body.classList.add('drop')});addEventListener('dragleave',()=>{if(--dn<=0){dn=0;document.body.classList.remove('drop')}});addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dn=0;document.body.classList.remove('drop');const f=[...e.dataTransfer.files];if(f.length)api.resolve(f).then(r=>open(r))});
-addEventListener('beforeunload',e=>{if(items.some(dirty))e.preventDefault()});
+addEventListener('beforeunload',e=>{endText();flush();if(items.some(dirty))e.preventDefault()});
 ui();
 api.version().then(v=>{$('ver').textContent='Version '+v;$('ver2').textContent='Image Markup '+v});
-const KEYS=[['Click an item','Select it, with any tool'],['Shift + click','Add or remove an item from the selection'],['Drag with Select','Draw a box around several items. When zoomed in, hold Shift'],['Right-click','Copy, cut, duplicate, delete, bring to front'],['Double-click text','Edit it'],['Ctrl + C, X, V, D','Copy, cut, paste, duplicate items, also onto other images'],['Ctrl + A','Select all items'],['Delete','Remove the selection'],['Arrow keys','Nudge an item you clicked. With nothing selected, change image'],['Alt + drag','Draw on top of another item'],['Shift + drag','Perfect circle, square or straight line'],['Mouse wheel','Next or previous image'],['Page Up, Page Down','Next or previous image, even with an item selected'],['Ctrl + wheel','Zoom. Then drag empty space with Select to move around'],['Ctrl + V','Paste a screenshot as a new image'],['Ctrl + Z, Y','Undo, redo'],['Ctrl + S','Save a copy'],['F11','Full screen'],['Esc','Deselect or cancel']];
+const KEYS=[['Click an item','Select it, with any tool'],['Shift + click','Add or remove an item from the selection'],['Drag with Select','Draw a box around several items. When zoomed in, hold Shift'],['Right-click','Copy, cut, duplicate, delete, bring to front'],['Double-click text','Edit it'],['Ctrl + C, X, V, D','Copy, cut, paste, duplicate items, also onto other images'],['Ctrl + A','Select all items'],['Delete','Remove the selection'],['Arrow keys','Nudge an item you clicked. With nothing selected, change image'],['Alt + drag','Draw on top of another item'],['Shift + drag','Perfect circle, square or straight line'],['Mouse wheel','Next or previous image'],['Page Up, Page Down','Next or previous image, even with an item selected'],['Ctrl + wheel','Zoom. Then drag empty space with Select to move around'],['S','Snip: drag over part of the image, then Ctrl + C copies it'],['Ctrl + V','Paste a picture or screenshot onto the open image'],['Ctrl + Shift + V','Paste it as a new image'],['Right-click a thumbnail','Copy that whole image'],['Ctrl + 0, 1','Fit the window, or 100%. You can also type a percentage'],['Ctrl + Z, Y','Undo, redo'],['Ctrl + S','Save a copy'],['F11','Full screen'],['Esc','Cancel or deselect. With nothing selected, close the app']];
 $('keys').innerHTML=KEYS.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('bHelp').onclick=()=>{endText();$('dHelp').showModal();$('dHelp').scrollTop=0};
 
 api.onOpen(r=>open(r));api.initial().then(r=>r&&open(r));

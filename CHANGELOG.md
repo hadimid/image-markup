@@ -1,5 +1,16 @@
 # Changes
 
+## 1.4.0
+
+- Copy part of an image with the new Snip tool, or a whole image, and paste it onto another image as an item you can move, resize, fade and give a border
+- Ctrl+V now pastes onto the open image. Ctrl+Shift+V adds the picture as a new image
+- Right-click a thumbnail to copy that image
+- Type a zoom percentage. New Fit button, and Ctrl+1 for 100%
+- Esc closes the app when nothing is selected
+- The app only asks about unsaved changes when there are some: deleting what you added, or undoing it, counts as unchanged
+- Fixed: a change made after saving and undoing could be lost without a warning
+- Fixed: text still being typed could be lost without a warning when closing
+
 ## 1.3.0
 
 - Different tips on each end of an arrow, with a button to swap them

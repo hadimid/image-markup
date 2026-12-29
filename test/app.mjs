@@ -86,7 +86,7 @@ await K('PageUp'); await sleep(700);
 // ---- fade, blur, save
 const copies = () => fs.readdirSync(dir).filter(f => /marked/.test(f)).sort();
 const save = async n => { await K('Control+s'); await p.click('#sOk'); for (let i = 0; i < 60 && (copies().length < n || !/^Saved/.test(await p.innerText('#toast'))); i++) await sleep(250); await sleep(300); };
-await K('b'); await drag([300, 950], [900, 1300]); await K('v'); await K('Escape');
+await K('b'); await drag([300, 950], [900, 1300]); await K('v'); await sleep(200);
 const contrast = await p.evaluate(() => { const d = document.getElementById('c').getContext('2d').getImageData(500, 1100, 64, 1).data; let lo = 255, hi = 0; for (let i = 0; i < d.length; i += 4) { lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); } return hi - lo; });
 ok('blur hides detail', contrast < 40, 'contrast ' + contrast);
 await p.evaluate(() => { const e = document.getElementById('fade'); e.value = 40; e.dispatchEvent(new Event('change')); });
@@ -100,11 +100,62 @@ await p.click('#bCopy'); await p.waitForFunction(() => /^(Copied\. |Could not co
 await K('F1'); await sleep(200); ok('version in the help window', await p.innerText('#ver2') === 'Image Markup ' + version);
 await p.evaluate(() => document.getElementById('about').scrollIntoView()); await p.screenshot({ path: shots + '/3-help.png' }); await K('Escape');
 
+// ---- pictures as items
+const toast = re => p.waitForFunction(r => new RegExp(r).test(document.getElementById('toast').textContent), re, { timeout: 15000 }).then(() => true, () => false);
+const count = async () => parseInt((await name()).split(' of ')[1]);
+const sel1 = async () => { const b = p.locator('#ov rect[stroke-dasharray]'); return await b.count() === 1 ? b.boundingBox() : null; };
+const px = (x, y) => p.evaluate(([x, y]) => [...document.getElementById('c').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3), [x, y]);
+await K('PageUp'); await sleep(700); ok('an image without edits is on screen', /^img 4/.test(await name()), await name());
+await K('s'); await drag([400, 1000], [900, 1300]); await sleep(100); await p.screenshot({ path: shots + '/4-snip.png' });
+await K('Control+c'); ok('copy part of an image', await toast('^Copied 500 × 300'), await p.innerText('#toast'));
+ok('snipping is not an edit', !await p.locator('#strip button.ed[aria-current]').count());
+await K('PageUp'); await sleep(700); const before = await count();
+await K('Control+v'); await sleep(900);
+let b1 = await sel1(); const scale = r.width / 2000;
+ok('paste it onto another image at its own size', b1 && await count() === before && Math.abs(b1.width - 6 - 500 * scale) < 2 && Math.abs(b1.height - 6 - 300 * scale) < 2, JSON.stringify(b1));
+const mid = await px(1000, 700); ok('the pasted picture is drawn', Math.abs(mid[0] - mid[2]) < 200 && String(mid) !== String(await px(100, 700)));
+await p.check('#bdOn'); await p.evaluate(() => { const e = document.getElementById('bdC'); e.value = '#e5141e'; e.dispatchEvent(new Event('change')); }); await sleep(150);
+ok('border', await red(1000, 600));
+await drag([1250, 900], [1500, 1000]); await sleep(150); b1 = await sel1();
+ok('a corner resizes it and keeps the proportions', b1 && b1.width - 6 > 600 * scale && Math.abs((b1.width - 6) / (b1.height - 6) - 5 / 3) < .03, JSON.stringify(b1));
+await K('a'); await drag([300, 200], [900, 640]); await K('Escape'); await p.screenshot({ path: shots + '/5-picture.png' });
+await K('v'); await click(1000, 800); await K('Control+c'); await sleep(400); await K('Control+v'); await sleep(500); await K('Control+a'); await sleep(100);
+ok('copy the picture as an item', await picked() === 3, String(await picked()));
+await K('Control+z');
+await p.locator('#strip button').nth(6).click({ button: 'right' }); await p.click('#menu button'); ok('copy an image from the gallery', await toast('^Copied\\. '));
+await click(200, 1400, { button: 'right' }); await p.screenshot({ path: shots + '/6-menu.png' }); await p.locator('#menu button', { hasText: 'Paste' }).first().click(); await sleep(1200); b1 = await sel1();
+ok('a big picture shrinks to fit, from the menu', b1 && Math.abs(b1.width - 6 - 1600 * scale) < 2, JSON.stringify(b1));
+await K('Delete'); await K('Control+Shift+V'); await sleep(1500);
+ok('Ctrl+Shift+V adds a new image', await count() === before + 1 && /^Pasted image/.test(await name()), await name());
+
+// ---- zoom
+const zoomTo = async v => { await p.click('#pct'); await p.keyboard.type(v); await K('Enter'); await sleep(150); return p.inputValue('#pct'); };
+ok('type a zoom level', await zoomTo('75') === '75%' && Math.abs((await p.locator('#c').boundingBox()).width - 1500) < 2);
+ok('zoom limits', await zoomTo('5000') === '800%' && await zoomTo('1') === '5%' && await zoomTo('33,4%') === '33%');
+await p.click('#pct'); await p.keyboard.type('60'); await K('Escape'); await sleep(100); ok('Esc cancels typing a zoom level', !p.isClosed() && await p.inputValue('#pct') === '33%');
+await K('Control+1'); ok('Ctrl+1 is 100%', await p.inputValue('#pct') === '100%');
+await p.click('#bFit'); await sleep(100); ok('Fit', Math.abs((await p.locator('#c').boundingBox()).width - r.width) < 2);
+
 // ---- closing, and what is remembered
 await K('l'); await drag([1500, 600], [1800, 600]);
 await a.evaluate(({ dialog, BrowserWindow }) => { dialog.showMessageBoxSync = () => 0; BrowserWindow.getAllWindows()[0].close(); }); await sleep(500);
 ok('closing with unsaved edits asks first', !p.isClosed());
 await stop(a);
+// Esc closes, and only asks when something would be lost
+const session = async () => { const s = await start(photo); await s[0].evaluate(({ dialog }) => { globalThis.asked = 0; dialog.showMessageBoxSync = () => { globalThis.asked++; return 0; }; }); let gone = false; s[0].on('close', () => { gone = true; }); return [...s, () => gone]; };
+const asked = () => a.evaluate(() => globalThis.asked);
+const orange = () => p.locator('#strip button.ed[aria-current]').count();
+let gone;
+[a, p, gone] = await session(); await p.keyboard.press('a'); await K('Escape'); await sleep(1500); ok('Esc closes with nothing selected', gone());
+[a, p, gone] = await session(); await K('r'); await drag([300, 300], [700, 600]); await K('Escape'); await sleep(500);
+ok('the first Esc only deselects', !gone() && await picked() === 0);
+await K('Escape'); await sleep(500); ok('the second Esc asks about an unsaved item', !gone() && await asked() === 1);
+await p.mouse.click(...P(300, 450)); await K('Delete'); await sleep(100); ok('deleting the item clears the unsaved dot', await orange() === 0);
+await K('l'); await drag([300, 800], [700, 800]); await K('Control+s'); await p.click('#sOk'); await toast('^Saved'); ok('saved', await orange() === 0);
+await K('Escape'); await K('Control+z'); await sleep(100); ok('undone to the original counts as clean', await orange() === 0);
+await K('l'); await drag([300, 1000], [700, 1000]); await sleep(100); ok('a different change after saving counts as unsaved', await orange() === 1);
+await K('Delete'); await K('t'); await click(500, 500); await p.keyboard.type('Hi'); await K('Escape'); await K('Escape'); ok('Esc while typing keeps the app open', !gone() && await orange() === 1);
+await K('Control+z'); await K('Escape'); await sleep(1500); ok('and Esc closes without asking once it is undone', gone());
 [a, p] = await start(photo); await p.keyboard.press('a'); await sleep(100); ok('arrow is back to its default after reopening', await tips() === 'none,solid', await tips());
 await stop(a);
 ok('no errors in the app', !errors.length, errors.join(' | '));

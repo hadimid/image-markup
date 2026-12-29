@@ -10,6 +10,7 @@ A simple Windows app for viewing and marking up images.
 
 - **View:** open one image and move through the rest of its folder with the mouse wheel, arrow keys or thumbnails. It can be your default image viewer.
 - **Mark up:** arrows, lines, circles, boxes, pen, text, numbered markers and highlights. Move, copy, restyle or delete them at any time.
+- **Combine images:** snip part of one image, or copy all of it, and paste it onto another.
 - **Hide details:** blur an area, or cover it with a solid black box. Use the box for passwords and serial numbers, because blurred text can sometimes be recovered.
 - **Crop, shrink and fade** the image.
 - **Save** a copy beside the original as PNG or JPG. **Save** never overwrites the original.
