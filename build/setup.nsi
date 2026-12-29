@@ -9,7 +9,7 @@ Unicode true
 !define UN "Software\Microsoft\Windows\CurrentVersion\Uninstall\ImageMarkup"
 !define DIR "$LOCALAPPDATA\Programs\Image Markup"
 Name "${APP}"
-OutFile "out/Image-Markup-Setup-${VER}.exe"
+OutFile "out\Image-Markup-Setup-${VER}.exe"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
@@ -18,8 +18,8 @@ VIAddVersionKey ProductName "${APP}"
 VIAddVersionKey FileDescription "${APP} Setup"
 VIAddVersionKey FileVersion "${VER}"
 VIAddVersionKey LegalCopyright "Copyright (C) 2026 Hadi"
-!define MUI_ICON "src/icon.ico"
-!define MUI_UNICON "src/icon.ico"
+!define MUI_ICON "src\icon.ico"
+!define MUI_UNICON "src\icon.ico"
 !define MUI_WELCOMEPAGE_TITLE "Install ${APP}"
 !define MUI_WELCOMEPAGE_TEXT "View and mark up images: arrows, circles, text, blur, crop and resize.$\r$\n$\r$\nIt installs for your Windows account only, so no administrator password is needed.$\r$\n$\r$\nClick Install to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
@@ -86,7 +86,7 @@ Section
   Call closed
   RMDir /r "${DIR}"
   SetOutPath "$INSTDIR"
-  File /r "out/Image Markup-win32-x64/*"
+  File /r "out\Image Markup-win32-x64\*"
   File "/oname=License GPL-3.0.txt" "LICENSE"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\${APP}.lnk" "$INSTDIR\${EXE}"
